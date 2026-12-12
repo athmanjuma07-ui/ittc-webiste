@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITTC Admission Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>International Teaching and Training Centre</h1>
+    <small>Online Admission Portal</small>
+  </div>
+  <div id="userBox" class="hidden">
+    <span id="userName"></span>
+    <button class="btn small secondary" onclick="logout()">Log out</button>
+  </div>
+</header>
+
+<main>
+  <!-- ========== AUTH ========== -->
+  <section id="authSection" class="card">
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" onclick="switchTab('login')">Log in</button>
+      <button class="tab" id="tabRegister" onclick="switchTab('register')">Create account</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+
+    <form id="loginForm">
+      <div class="grid">
+        <div class="full"><label>Email</label><input type="email" name="email" required></div>
+        <div class="full"><label>Password</label><input type="password" name="password" required></div>
+      </div><br>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <div class="grid">
+        <div class="full"><label>Full name</label><input name="name" required></div>
+        <div><label>Email</label><input type="email" name="email" required></div>
+        <div><label>Phone number</label><input name="phone" placeholder="07XX XXX XXX" required></div>
+        <div><label>Password</label><input type="password" name="password" minlength="6" required></div>
+        <div><label>Confirm password</label><input type="password" name="confirm" minlength="6" required></div>
+      </div><br>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+  </section>
+
+  <!-- ========== DASHBOARD ========== -->
+  <section id="appSection" class="hidden">
+    <nav>
+      <button class="btn secondary" onclick="showView('status')">My status</button>
+      <button class="btn secondary" onclick="showView('apply')">Application form</button>
+    </nav>
+
+    <!-- Status -->
+    <div id="statusView" class="card">
+      <h2>Application status</h2>
+      <div id="statusMsg" class="msg"></div>
+      <p>Status: <span id="statusBadge" class="badge none">Not started</span></p>
+      <div id="statusInfo" class="info"></div>
+      <ul class="steps" id="steps"></ul>
+      <div id="statusActions"></div>
+    </div>
+
+    <!-- Application form -->
+    <div id="applyView" class="card hidden">
+      <h2>Application form</h2>
+      <div id="formMsg" class="msg"></div>
+      <form id="applyForm">
+        <h3>1. Personal details</h3>
+        <div class="grid">
+          <div class="full"><label>Full name (as on ID)</label><input name="fullName" required></div>
+          <div><label>ID / Birth certificate no.</label><input name="idNo" required></div>
+          <div><label>Date of birth</label><input type="date" name="dob" required></div>
+          <div><label>Gender</label>
+            <select name="gender" required><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+          <div><label>County of residence</label><input name="county" required></div>
+          <div class="full"><label>Postal / physical address</label><input name="address" required></div>
+        </div>
+
+        <h3>2. Education background</h3>
+        <div class="grid">
+          <div><label>Highest qualification</label>
+            <select name="qualification" required>
+              <option value="">Select</option><option>KCSE</option><option>Certificate</option><option>Diploma</option><option>Degree</option>
+            </select></div>
+          <div><label>KCSE mean grade</label><input name="grade" placeholder="e.g. C+" required></div>
+          <div><label>School / institution</label><input name="school" required></div>
+          <div><label>Year completed</label><input type="number" name="yearDone" min="1980" max="2026" required></div>
+        </div>
+
+        <h3>3. Programme choice</h3>
+        <div class="grid">
+          <div><label>Department</label>
+            <select name="department" id="department" required>
+              <option value="">Select</option><option>Teaching</option><option>TVET</option>
+            </select></div>
+          <div><label>Course</label>
+            <select name="course" id="course" required><option value="">Select department first</option></select></div>
+          <div><label>Intake</label>
+            <select name="intake" required>
+              <option value="">Select</option><option>January 2027</option><option>May 2027</option><option>September 2027</option>
+            </select></div>
+          <div><label>Mode of study</label>
+            <select name="mode" required>
+              <option value="">Select</option><option>Full-time</option><option>Part-time</option><option>Evening</option>
+            </select></div>
+        </div>
+
+        <h3>4. Next of kin</h3>
+        <div class="grid">
+          <div><label>Name</label><input name="kinName" required></div>
+          <div><label>Relationship</label><input name="kinRelation" required></div>
+          <div><label>Phone number</label><input name="kinPhone" required></div>
+        </div>
+
+        <h3>5. Documents</h3>
+        <div class="grid">
+          <div><label>Copy of ID / birth certificate</label><input type="file" name="docId" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div><label>KCSE certificate / result slip</label><input type="file" name="docCert" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <div class="full"><label>Passport photo</label><input type="file" name="docPhoto" accept=".jpg,.jpeg,.png">
+            <span class="hint">Only file names are saved for now; actual uploads need the backend.</span></div>
+        </div>
+
+        <h3>6. Declaration</h3>
+        <label class="check"><input type="checkbox" name="declare" required>
+          I declare that the information given is true and complete. I understand false information may lead to cancellation of admission.</label>
+        <br>
+        <button class="btn" type="submit" id="submitBtn">Submit application</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ========== PRINTABLE LETTER ========== -->
+<div id="letter"></div>
+
+<!-- EmailJS library -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+const KEY_USERS = 'ittc_users', KEY_SESSION = 'ittc_session';
+
+/* ---------- EmailJS settings (replace with yours) ---------- */
+const EMAILJS = {
+  publicKey:  'YOUR_PUBLIC_KEY',
+  serviceId:  'YOUR_SERVICE_ID',
+  templateId: 'YOUR_TEMPLATE_ID'
+};
+const PORTAL_URL = 'https://your-domain.ac.ke/admission.html'; // where the portal is hosted
+const params = new URLSearchParams(location.search);
+if (window.emailjs) emailjs.init({ publicKey: EMAILJS.publicKey });
+
+/* ---------- Courses (replace with ITTC's real courses) ---------- */
+const COURSES = {
+  Teaching: [
+    'Diploma in Early Childhood Development Education',
+    'Certificate in Early Childhood Development Education',
+    'Diploma in Primary Teacher Education'
+  ],
+  TVET: [
+    'Diploma in Information Communication Technology',
+    'Certificate in Information Communication Technology',
+    'Diploma in Business Management',
+    'Certificate in Hospitality Management'
+  ]
+};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const getUsers = () => JSON.parse(localStorage.getItem(KEY_USERS) || '{}');
+const saveUsers = u => localStorage.setItem(KEY_USERS, JSON.stringify(u));
+const currentEmail = () => localStorage.getItem(KEY_SESSION);
+const currentUser = () => getUsers()[currentEmail()];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function updateUser(changes) {
+  const users = getUsers();
+  Object.assign(users[currentEmail()], changes);
+  saveUsers(users);
+}
+
+async function hash(text) {
+  if (!window.crypto || !crypto.subtle) return text; // fallback when not on https/localhost
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function showMsg(el, text, type) {
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+/* ---------- Auth ---------- */
+function switchTab(tab) {
+  $('loginForm').classList.toggle('hidden', tab !== 'login');
+  $('registerForm').classList.toggle('hidden', tab !== 'register');
+  $('tabLogin').classList.toggle('active', tab === 'login');
+  $('tabRegister').classList.toggle('active', tab === 'register');
+  $('authMsg').className = 'msg';
+}
+
+$('registerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const email = f.email.value.trim().toLowerCase();
+  if (f.password.value !== f.confirm.value) return showMsg($('authMsg'), 'Passwords do not match.', 'error');
+  const users = getUsers();
+  if (users[email]) return showMsg($('authMsg'), 'An account with this email already exists.', 'error');
+  users[email] = {
+    name: f.name.value.trim(), email, phone: f.phone.value.trim(),
+    pass: await hash(f.password.value), status: 'none', application: null,
+    createdAt: new Date().toISOString()
+  };
+  saveUsers(users);
+  localStorage.setItem(KEY_SESSION, email);
+  f.reset();
+  renderApp();
+});
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const email = f.email.value.trim().toLowerCase();
+  const user = getUsers()[email];
+  if (!user || user.pass !== await hash(f.password.value))
+    return showMsg($('authMsg'), 'Wrong email or password.', 'error');
+  localStorage.setItem(KEY_SESSION, email);
+  f.reset();
+  renderApp();
+});
+
+function logout() {
+  localStorage.removeItem(KEY_SESSION);
+  $('appSection').classList.add('hidden');
+  $('userBox').classList.add('hidden');
+  $('authSection').classList.remove('hidden');
+  switchTab('login');
+}
+
+/* ---------- Dashboard ---------- */
+function renderApp() {
+  const user = currentUser();
+  if (!user) return logout();
+  $('authSection').classList.add('hidden');
+  $('appSection').classList.remove('hidden');
+  $('userBox').classList.remove('hidden');
+  $('userName').textContent = user.name + ' ';
+  showView(params.get('view') === 'letter' || user.status !== 'none' ? 'status' : 'apply');
+}
+
+function showView(view) {
+  $('statusView').classList.toggle('hidden', view !== 'status');
+  $('applyView').classList.toggle('hidden', view !== 'apply');
+  if (view === 'status') renderStatus();
+  if (view === 'apply') renderForm();
+}
+
+function renderStatus() {
+  const user = currentUser(), app = user.application, s = user.status;
+  const labels = { none: 'Not started', pending: 'Under review', admitted: 'Admitted' };
+  $('statusBadge').className = 'badge ' + s;
+  $('statusBadge').textContent = labels[s];
+
+  $('statusInfo').innerHTML = app ? `
+    <p><strong>Reference no:</strong> ${esc(app.ref)}</p>
+    <p><strong>Course:</strong> ${esc(app.course)} (${esc(app.department)})</p>
+    <p><strong>Intake:</strong> ${esc(app.intake)} &middot; ${esc(app.mode)}</p>
+    <p><strong>Submitted:</strong> ${new Date(app.submittedAt).toLocaleDateString('en-KE')}</p>`
+    : '<p>You have not submitted an application yet.</p>';
+
+  const steps = [
+    ['Account created', true],
+    ['Application submitted', s !== 'none'],
+    ['Under review by admissions office', s !== 'none'],
+    ['Admission offered', s === 'admitted']
+  ];
+  $('steps').innerHTML = steps.map(([t, d]) => `<li class="${d ? 'done' : ''}">${t}</li>`).join('');
+
+  let actions = '';
+  if (s === 'none') actions = `<button class="btn" onclick="showView('apply')">Start application</button>`;
+  if (s === 'admitted') actions = `
+    <button class="btn accent" onclick="downloadLetter()">Download admission letter</button>
+    <button class="btn secondary" onclick="sendAdmissionEmail()">${user.emailSentAt ? 'Resend' : 'Send'} admission email</button>`;
+  // Demo only: open admission.html?demo to simulate staff approving the application
+  if (s === 'pending' && params.has('demo'))
+    actions = `<button class="btn secondary" onclick="admitApplicant()">Simulate admission (demo)</button>`;
+  $('statusActions').innerHTML = actions;
+}
+
+/* ---------- Application form ---------- */
+$('department').addEventListener('change', e => fillCourses(e.target.value));
+
+function fillCourses(dept, selected = '') {
+  const list = COURSES[dept] || [];
+  $('course').innerHTML = '<option value="">Select course</option>' +
+    list.map(c => `<option ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+}
+
+function renderForm() {
+  const user = currentUser(), form = $('applyForm'), app = user.application;
+  $('formMsg').className = 'msg';
+  if (!app) {
+    form.fullName.value = user.name;
+  } else {
+    for (const [k, v] of Object.entries(app)) {
+      const el = form.elements[k];
+      if (el && el.type !== 'file' && el.type !== 'checkbox') el.value = v;
+    }
+    fillCourses(app.department, app.course);
+    form.declare.checked = true;
+  }
+  const locked = user.status !== 'none';
+  [...form.elements].forEach(el => el.disabled = locked);
+  $('submitBtn').classList.toggle('hidden', locked);
+  if (locked) showMsg($('formMsg'), 'Your application has been submitted and can no longer be edited.', 'success');
+}
+
+$('applyForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, data = {};
+  for (const el of f.elements) {
+    if (!el.name || el.name === 'declare') continue;
+    data[el.name] = el.type === 'file' ? (el.files[0]?.name || '') : el.value.trim();
+  }
+  const year = data.intake.split(' ')[1];
+  data.ref = `ITTC/ADM/${year}/${Math.floor(1000 + Math.random() * 9000)}`;
+  data.submittedAt = new Date().toISOString();
+  updateUser({ application: data, status: 'pending' });
+  showView('status');
+});
+
+/* ---------- Admission & email ---------- */
+function admitApplicant() {
+  updateUser({ status: 'admitted', admittedAt: new Date().toISOString() });
+  renderStatus();
+  sendAdmissionEmail();
+}
+
+async function sendAdmissionEmail() {
+  const u = currentUser(), a = u.application;
+  if (!window.emailjs) {
+    return showMsg($('statusMsg'), 'Email service could not load. Check your internet connection and try again.', 'error');
+  }
+  showMsg($('statusMsg'), 'Sending admission email…', 'success');
+  try {
+    await emailjs.send(EMAILJS.serviceId, EMAILJS.templateId, {
+      to_email: u.email,
+      to_name: a.fullName,
+      ref: a.ref,
+      course: a.course,
+      intake: a.intake,
+      mode: a.mode,
+      letter_link: PORTAL_URL + '?view=letter'
+    });
+    updateUser({ emailSentAt: new Date().toISOString() });
+    showMsg($('statusMsg'), `Admission email sent to ${u.email}.`, 'success');
+  } catch (err) {
+    console.error(err);
+    showMsg($('statusMsg'), 'Admitted, but the email could not be sent. Check your EmailJS settings and try again.', 'error');
+  }
+  renderStatus();
+}
+
+/* ---------- Admission letter ---------- */
+function downloadLetter() {
+  const u = currentUser(), a = u.application;
+  const today = new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  $('letter').innerHTML = `
+    <div class="letter-head">
+      <h1>INTERNATIONAL TEACHING AND TRAINING CENTRE</h1>
+      <p>P.O. Box XXXX-00100, Nairobi, Kenya &middot; Tel: 07XX XXX XXX &middot; info@ittc.ac.ke</p>
+    </div>
+
+    <p><strong>Ref:</strong> ${esc(a.ref)}<br><strong>Date:</strong> ${today}</p>
+
+    <table class="applicant">
+      <tr><td><strong>Name:</strong></td><td class="fill">${esc(a.fullName.toUpperCase())}</td></tr>
+      <tr><td><strong>Course:</strong></td><td class="fill">${esc(a.course)}</td></tr>
+    </table>
+
+    <p><strong>RE: OFFER OF ADMISSION</strong></p>
+    <p>Dear ${esc(a.fullName)},</p>
+    <p>We are pleased to offer you admission to the International Teaching and Training Centre
+       to pursue <strong>${esc(a.course)}</strong> as follows:</p>
+    <table>
+      <tr><td><strong>Department:</strong></td><td>${esc(a.department)}</td></tr>
+      <tr><td><strong>Intake:</strong></td><td>${esc(a.intake)}</td></tr>
+      <tr><td><strong>Mode of study:</strong></td><td>${esc(a.mode)}</td></tr>
+    </table>
+    <p>You are required to report with this letter, your original ID/birth certificate, academic certificates,
+       two passport photographs and proof of fee payment. Please refer to the fee structure on our website.</p>
+    <p>The exact reporting date will be communicated by the admissions office.</p>
+    <p>Congratulations, and welcome to ITTC.</p>
+    <div class="sign">
+      <p>______________________________</p>
+      <p><strong>Registrar (Admissions)</strong><br>International Teaching and Training Centre</p>
+    </div>`;
+
+  // Name the saved PDF after the applicant
+  const originalTitle = document.title;
+  document.title = `Admission Letter - ${a.fullName}`;
+  window.print(); // choose "Save as PDF" in the print dialog
+  document.title = originalTitle;
+}
+
+/* ---------- Start ---------- */
+if (currentUser()) renderApp();
+else if (params.get('view') === 'letter')
+  showMsg($('authMsg'), 'Log in to download your admission letter.', 'success');
+</script>
+</body>
+</html>
